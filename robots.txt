@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://joaquimtrugilo.github.io/Calculadora/sitemap.xml
