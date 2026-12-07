@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de 13º salário 2026: 1ª e 2ª parcela</title>
+<meta name="description" content="Calcule o seu 13º salário proporcional, o valor da 1ª parcela e da 2ª parcela já com o desconto do INSS.">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1d2a24;--mut:#5c6b63;--acc:#1f7a4d;--acc2:#e8f3ec;--bd:#dfe5df}
+@media (prefers-color-scheme:dark){:root{--bg:#121714;--card:#1b231e;--ink:#e8efe9;--mut:#9fb0a5;--acc:#4cc38a;--acc2:#1f2d25;--bd:#2c3a31}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--acc)}
+h1{font-size:1.7rem;line-height:1.2;margin:.6em 0 .3em}
+h2{font-size:1.15rem;margin:0 0 .6em}
+.sub{color:var(--mut);margin:0 0 1.2em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin:0 0 16px}
+label{display:block;font-weight:600;font-size:.95rem;margin:12px 0 4px}
+input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{margin-top:16px;width:100%;font:inherit;font-weight:700;padding:13px;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
+.res{margin-top:16px;padding:14px;border-radius:10px;background:var(--acc2);display:none}
+.res.on{display:block}
+.row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}
+.big{font-size:1.5rem;font-weight:800}
+.note{color:var(--mut);font-size:.88rem;margin-top:14px}
+.back{display:inline-block;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">← Todas as ferramentas</a>
+<h1>Calculadora de 13º salário</h1>
+<p class="sub">Veja quanto você recebe na 1ª e na 2ª parcela.</p>
+<div class="card">
+<label for="sal">Salário bruto mensal (R$)</label>
+<input id="sal" inputmode="decimal" placeholder="3000,00">
+<label for="ext">Média mensal de horas extras e comissões (R$, opcional)</label>
+<input id="ext" inputmode="decimal" placeholder="0,00">
+<label for="mes">Meses trabalhados no ano (1 a 12)</label>
+<input id="mes" inputmode="numeric" placeholder="12">
+<button type="button" onclick="calc()">Calcular 13º</button>
+<div id="out" class="res" aria-live="polite"></div>
+<p class="note">Conta-se 1/12 por mês trabalhado com 15 dias ou mais. O INSS usa a tabela progressiva de 2026 (teto de R$ 8.475,55). O Imposto de Renda não está incluído, então para salários mais altos o valor líquido pode ser menor. Esta ferramenta é uma estimativa.</p>
+</div>
+</main>
+<script>
+function num(id){var v=document.getElementById(id).value.trim().replace(/\./g,"").replace(",",".");var n=parseFloat(v);return isNaN(n)?0:n}
+function brl(n){return n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function show(id,html){var e=document.getElementById(id);e.innerHTML=html;e.className="res on"}
+function row(a,b){return "<div class=\"row\"><span>"+a+"</span><strong>"+b+"</strong></div>"}
+function inss(b){var f=[[1621,0.075],[2902.84,0.09],[4354.27,0.12],[8475.55,0.14]];b=Math.min(b,8475.55);var ant=0,t=0;for(var i=0;i<f.length;i++){if(b>ant){t+=(Math.min(b,f[i][0])-ant)*f[i][1]}ant=f[i][0]}return t}
+function calc(){
+ var s=num("sal"),e=num("ext"),m=Math.round(num("mes"));
+ if(s<=0||m<1||m>12){show("out","Preencha o salário e os meses trabalhados (de 1 a 12).");return}
+ var bruto=(s+e)/12*m,p1=bruto/2,d=inss(bruto),p2=bruto-p1-d;
+ show("out",row("13º bruto proporcional",brl(bruto))+row("1ª parcela (sem descontos, até 30/11)",brl(p1))+row("Desconto de INSS (na 2ª parcela)","- "+brl(d))+row("2ª parcela (até 20/12)",brl(p2))+"<div class=\"row\"><span>Total líquido estimado</span><span class=\"big\">"+brl(p1+p2)+"</span></div>");
+}
+</script>
+</body>
+</html>

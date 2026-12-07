@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de juros do cartão de crédito: quanto a dívida cresce</title>
+<meta name="description" content="Descubra quanto uma dívida de cartão de crédito cresce com os juros do rotativo e converta a taxa mensal em taxa anual.">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1d2a24;--mut:#5c6b63;--acc:#1f7a4d;--acc2:#e8f3ec;--bd:#dfe5df}
+@media (prefers-color-scheme:dark){:root{--bg:#121714;--card:#1b231e;--ink:#e8efe9;--mut:#9fb0a5;--acc:#4cc38a;--acc2:#1f2d25;--bd:#2c3a31}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--acc)}
+h1{font-size:1.7rem;line-height:1.2;margin:.6em 0 .3em}
+h2{font-size:1.15rem;margin:0 0 .6em}
+.sub{color:var(--mut);margin:0 0 1.2em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin:0 0 16px}
+label{display:block;font-weight:600;font-size:.95rem;margin:12px 0 4px}
+input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{margin-top:16px;width:100%;font:inherit;font-weight:700;padding:13px;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
+.res{margin-top:16px;padding:14px;border-radius:10px;background:var(--acc2);display:none}
+.res.on{display:block}
+.row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}
+.big{font-size:1.5rem;font-weight:800}
+.note{color:var(--mut);font-size:.88rem;margin-top:14px}
+.back{display:inline-block;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">← Todas as ferramentas</a>
+<h1>Calculadora de juros do cartão</h1>
+<p class="sub">Veja quanto a dívida do cartão cresce quando ela fica sem pagar.</p>
+<div class="card">
+<h2>1. Quanto minha dívida cresce</h2>
+<label for="v">Valor da dívida (R$)</label>
+<input id="v" inputmode="decimal" placeholder="1500,00">
+<label for="t">Juros do cartão (% ao mês)</label>
+<input id="t" inputmode="decimal" placeholder="14,5">
+<label for="n">Meses sem pagar</label>
+<input id="n" inputmode="numeric" placeholder="6">
+<button type="button" onclick="cresce()">Calcular dívida</button>
+<div id="o1" class="res" aria-live="polite"></div>
+<p class="note">A lei limita o total de juros e encargos de dívida de cartão a 100% do valor original. Se o resultado passar disso, confira com o banco o que está sendo cobrado.</p>
+</div>
+<div class="card">
+<h2>2. Taxa mensal em taxa anual</h2>
+<label for="m">Taxa (% ao mês)</label>
+<input id="m" inputmode="decimal" placeholder="14,5">
+<button type="button" onclick="anual()">Converter para ao ano</button>
+<div id="o2" class="res" aria-live="polite"></div>
+<p class="note">Juros compostos: a taxa anual é bem maior que 12 vezes a mensal. Esta ferramenta é uma estimativa e não inclui IOF nem tarifas.</p>
+</div>
+</main>
+<script>
+function num(id){var v=document.getElementById(id).value.trim().replace(/\./g,"").replace(",",".");var n=parseFloat(v);return isNaN(n)?0:n}
+function brl(n){return n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function show(id,html){var e=document.getElementById(id);e.innerHTML=html;e.className="res on"}
+function row(a,b){return "<div class=\"row\"><span>"+a+"</span><strong>"+b+"</strong></div>"}
+function cresce(){
+ var v=num("v"),t=num("t")/100,n=Math.round(num("n"));
+ if(v<=0||t<=0||n<1){show("o1","Preencha o valor, os juros e os meses.");return}
+ var f=v*Math.pow(1+t,n),j=f-v,aviso="";
+ if(j>v){aviso="<p class=\"note\">Os juros calculados passam de 100% da dívida. Pela regra de limite, os juros e encargos cobrados normalmente não deveriam passar de "+brl(v)+".</p>"}
+ show("o1",row("Dívida original",brl(v))+row("Juros acumulados",brl(j))+"<div class=\"row\"><span>Dívida depois de "+n+" meses</span><span class=\"big\">"+brl(f)+"</span></div>"+aviso);
+}
+function anual(){
+ var m=num("m")/100;
+ if(m<=0){show("o2","Informe a taxa mensal.");return}
+ var a=(Math.pow(1+m,12)-1)*100;
+ show("o2","<div class=\"row\"><span>Equivale a</span><span class=\"big\">"+a.toLocaleString("pt-BR",{maximumFractionDigits:1})+"% ao ano</span></div>");
+}
+</script>
+</body>
+</html>
