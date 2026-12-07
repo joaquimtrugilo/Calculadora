@@ -43,7 +43,21 @@ button{margin-top:16px;width:100%;font:inherit;font-weight:700;padding:13px;bord
 <input id="mes" inputmode="numeric" placeholder="12">
 <button type="button" onclick="calc()">Calcular 13º</button>
 <div id="out" class="res" aria-live="polite"></div>
-<p class="note">Conta-se 1/12 por mês trabalhado com 15 dias ou mais. O INSS usa a tabela progressiva de 2026 (teto de R$ 8.475,55). O Imposto de Renda não está incluído, então para salários mais altos o valor líquido pode ser menor. Esta ferramenta é uma estimativa.</p>
+<p class="note">Conta-se 1/12 por mês trabalhado com 15 dias ou mais. O INSS usa a tabela progressiva de 2026 (teto de R$ 8.475,55). O Imposto de Renda não está incluído no cálculo. Se o seu 13º bruto passar de R$ 5.000, o valor líquido pode ser menor. Esta ferramenta é uma estimativa.</p>
+</div>
+<div class="card">
+<h2>Como o 13º é calculado</h2>
+<p>Divida o salário bruto (somado à média de extras e comissões) por 12 e multiplique pelos meses trabalhados no ano. Um mês conta quando você trabalhou 15 dias ou mais nele.</p>
+<h2>Exemplo: salário de R$ 3.000 no ano inteiro</h2>
+<p>O 13º bruto é R$ 3.000. A 1ª parcela é metade, R$ 1.500, sem descontos. O INSS sobre o total é R$ 248,60, descontado na 2ª parcela, que fica em R$ 1.251,40.</p>
+<h2>Quando é pago em 2026</h2>
+<p>A 1ª parcela vence em 30 de novembro. A 2ª tem prazo legal em 20 de dezembro, que neste ano cai num domingo, então deve ser paga até sexta-feira, 18 de dezembro.</p>
+<h2>13º tem Imposto de Renda?</h2>
+<p>Pode ter. O imposto é descontado na 2ª parcela. Em 2026, o 13º de até R$ 5.000 fica isento, e há redução parcial até R$ 7.350.</p>
+<h2>Trabalhei menos de um ano. Recebo?</h2>
+<p>Sim, proporcionalmente. Com salário de R$ 3.000 e 6 meses contados, o 13º bruto é R$ 1.500.</p>
+<h2>E se a empresa atrasar?</h2>
+<p>Procure primeiro o RH. Se não resolver, fale com o sindicato da sua categoria ou registre uma denúncia no Ministério do Trabalho.</p>
 </div>
 </main>
 <script>
@@ -56,7 +70,7 @@ function calc(){
  var s=num("sal"),e=num("ext"),m=Math.round(num("mes"));
  if(s<=0||m<1||m>12){show("out","Preencha o salário e os meses trabalhados (de 1 a 12).");return}
  var bruto=(s+e)/12*m,p1=bruto/2,d=inss(bruto),p2=bruto-p1-d;
- show("out",row("13º bruto proporcional",brl(bruto))+row("1ª parcela (sem descontos, até 30/11)",brl(p1))+row("Desconto de INSS (na 2ª parcela)","- "+brl(d))+row("2ª parcela (até 20/12)",brl(p2))+"<div class=\"row\"><span>Total líquido estimado</span><span class=\"big\">"+brl(p1+p2)+"</span></div>");
+ show("out",row("13º bruto proporcional",brl(bruto))+row("1ª parcela (sem descontos, até 30/11)",brl(p1))+row("Desconto de INSS (na 2ª parcela)","- "+brl(d))+row("2ª parcela (até 18/12 em 2026)",brl(p2))+"<div class=\"row\"><span>Total líquido estimado</span><span class=\"big\">"+brl(p1+p2)+"</span></div>");
 }
 </script>
 </body>
