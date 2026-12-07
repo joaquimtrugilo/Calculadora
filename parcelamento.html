@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de parcelamento: descubra os juros embutidos</title>
+<meta name="description" content="Calcule a parcela de uma compra parcelada ou descubra quanto de juros está embutido quando o preço parcelado é maior que o à vista.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#5b6670;--ac:#0b7a4b;--bd:#dfe3e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1d2226;--tx:#eef1f4;--mut:#9aa6b0;--ac:#3ecf8e;--bd:#2c343a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:0 0 4px}
+p.sub{color:var(--mut);margin:0 0 20px}
+a.back{display:inline-block;margin-bottom:12px;color:var(--ac);text-decoration:none;font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.92rem}
+input{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+button{margin-top:16px;width:100%;padding:12px;font-size:1rem;font-weight:700;border:0;border-radius:8px;background:var(--ac);color:#fff;cursor:pointer}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}
+.big{font-size:1.2rem;font-weight:800;color:var(--ac)}
+small{color:var(--mut);display:block;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">← Todas as ferramentas</a>
+<h1>Calculadora de parcelamento</h1>
+<p class="sub">Veja quanto você paga de juros ao parcelar uma compra.</p>
+
+<div class="card">
+<h2>1. Tenho a taxa de juros</h2>
+<label for="v1">Valor à vista (R$)</label>
+<input id="v1" type="number" inputmode="decimal" step="0.01" min="0" placeholder="1500,00">
+<label for="n1">Número de parcelas</label>
+<input id="n1" type="number" inputmode="numeric" min="1" step="1" placeholder="12">
+<label for="i1">Taxa de juros (% ao mês)</label>
+<input id="i1" type="number" inputmode="decimal" step="0.01" min="0" placeholder="3,5">
+<button id="c1" type="button">Calcular parcela</button>
+<div id="r1" hidden style="margin-top:16px"></div>
+</div>
+
+<div class="card">
+<h2>2. Quero descobrir os juros embutidos</h2>
+<label for="v2">Preço à vista (R$)</label>
+<input id="v2" type="number" inputmode="decimal" step="0.01" min="0" placeholder="1500,00">
+<label for="p2">Valor de cada parcela (R$)</label>
+<input id="p2" type="number" inputmode="decimal" step="0.01" min="0" placeholder="160,00">
+<label for="n2">Número de parcelas</label>
+<input id="n2" type="number" inputmode="numeric" min="1" step="1" placeholder="12">
+<button id="c2" type="button">Descobrir a taxa</button>
+<div id="r2" hidden style="margin-top:16px"></div>
+</div>
+
+<small>Cálculo pela Tabela Price, com parcelas iguais e primeira parcela um mês após a compra. Tarifas, seguros e IOF podem alterar o custo real. Esta ferramenta é uma estimativa.</small>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var money=function(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
+var pct=function(n){return n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'};
+function rows(box,list){
+  box.innerHTML='';
+  list.forEach(function(l){
+    var r=document.createElement('div');r.className='row';
+    var a=document.createElement('span');a.textContent=l[0];
+    var b=document.createElement('strong');b.textContent=l[1];
+    if(l[2])b.className='big';
+    r.appendChild(a);r.appendChild(b);box.appendChild(r);
+  });
+  box.hidden=false;
+}
+function pmt(pv,i,n){return i===0?pv/n:pv*i/(1-Math.pow(1+i,-n))}
+$('c1').addEventListener('click',function(){
+  var pv=parseFloat($('v1').value),n=parseInt($('n1').value,10),i=parseFloat($('i1').value);
+  if(!(pv>0)||!(n>=1)||!(i>=0)){$('r1').hidden=true;return}
+  i=i/100;
+  var p=pmt(pv,i,n),tot=p*n;
+  rows($('r1'),[['Valor da parcela',money(p),1],['Total pago',money(tot)],['Juros pagos',money(tot-pv)],['Aumento sobre o à vista',pct((tot/pv-1)*100)]]);
+});
+$('c2').addEventListener('click',function(){
+  var pv=parseFloat($('v2').value),p=parseFloat($('p2').value),n=parseInt($('n2').value,10);
+  if(!(pv>0)||!(p>0)||!(n>=1)){$('r2').hidden=true;return}
+  var tot=p*n;
+  if(tot<=pv+0.005){rows($('r2'),[['Juros embutidos','Nenhum (parcelado sem juros)',1],['Total pago',money(tot)]]);return}
+  var lo=0,hi=1,mid;
+  for(var k=0;k<200;k++){
+    mid=(lo+hi)/2;
+    if(pmt(pv,mid,n)>p)hi=mid;else lo=mid;
+  }
+  var ia=(Math.pow(1+mid,12)-1)*100;
+  rows($('r2'),[['Taxa de juros ao mês',pct(mid*100),1],['Taxa equivalente ao ano',pct(ia)],['Total pago',money(tot)],['Juros pagos',money(tot-pv)]]);
+});
+})();
+</script>
+</body>
+</html>
